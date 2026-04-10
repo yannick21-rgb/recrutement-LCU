@@ -333,13 +333,26 @@
 
       <div class="field-group">
         <label class="field-label">Âge <span>*</span></label>
-        <select id="age">
+        <select id="age" onchange="handleAge(this.value)">
           <option value="">Sélectionne ta tranche d'âge</option>
           <option>16 – 17 ans</option>
           <option>18 – 24 ans</option>
           <option>25 – 30 ans</option>
           <option>Plus de 30 ans</option>
         </select>
+      </div>
+
+      <div class="field-group" id="anneeGroup" style="display:none;">
+        <label class="field-label">Année universitaire <span>*</span></label>
+        <div class="radio-group" id="anneeRadio">
+          <div class="radio-item" onclick="selectRadio('anneeRadio', this, 'Licence 1')">
+            <div class="radio-circle"></div> Licence 1 (L1)
+          </div>
+          <div class="radio-item" onclick="selectRadio('anneeRadio', this, 'Licence 2')">
+            <div class="radio-circle"></div> Licence 2 (L2)
+          </div>
+        </div>
+        <p id="anneeWarning" style="display:none;color:#c0392b;font-size:11px;margin-top:8px;">⚠ Le recrutement LCU est réservé aux étudiants en L1 et L2 uniquement.</p>
       </div>
 
       <div class="field-group">
@@ -580,6 +593,19 @@
 
   checkCapacity();
 
+  function handleAge(val) {
+    var group = document.getElementById('anneeGroup');
+    // Afficher le champ année pour les tranches universitaires (16-17, 18-24)
+    if (val === '16 – 17 ans' || val === '18 – 24 ans') {
+      group.style.display = 'block';
+    } else {
+      group.style.display = 'none';
+      // Réinitialiser si caché
+      document.querySelectorAll('#anneeRadio .radio-item').forEach(function(i) { i.classList.remove('selected'); });
+      delete radios['anneeRadio'];
+    }
+  }
+
   function goTo(n) {
     document.getElementById('s' + currentStep).classList.remove('visible');
     currentStep = n;
@@ -677,6 +703,7 @@
       projet_detail: document.getElementById('projet') ? document.getElementById('projet').value.trim() : '',
       motivation:    document.getElementById('motivation').value.trim(),
       valeur_ajoutee: document.getElementById('valeur').value.trim(),
+      annee_universite: radios['anneeRadio'] || '',
       disponibilite: radios['dispoGroup'] || '',
       source:        radios['sourceGroup'] || '',
       message_libre: document.getElementById('message').value.trim(),
